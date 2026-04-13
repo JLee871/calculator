@@ -24,6 +24,10 @@ function operate(operator, a, b) {
     if (!b) {
         return a
     }
+
+    //Formatter adds commas that need to be removed before parsing
+    a = a.replaceAll(',','')
+    b = b.replaceAll(',','')
     switch (operator) {
         case "+":
             return add(a, b)
@@ -62,9 +66,11 @@ clearButton.addEventListener("click", () => {
     lastPushedSpecial = false
 })
 
+//Logic for when operator button is pushed
 const operatorButtons = document.querySelectorAll(".operator")
 operatorButtons.forEach(button => {
     button.addEventListener("click", () => {
+        //If the last pushed button was an operator then just update without doing a calculation
         if (lastPushedSpecial) {
             operator = button.textContent
             return
@@ -74,6 +80,7 @@ operatorButtons.forEach(button => {
             console.log(firstNum)
         } else {
             firstNum = formatter.format(operate(operator, firstNum, display.textContent))
+            console.log(firstNum)
             display.textContent = firstNum          
         }
         operator = button.textContent
