@@ -1,0 +1,45 @@
+* {
+    box-sizing: border-box;
+}
+
+.calculator {
+    display: inline-flex;
+    flex-direction: column;
+    border: black solid 2px;
+    border-radius: 8px;
+    background-color: grey;
+}
+
+.display {
+    align-self: center;
+    height: 80px;
+    width: 340px;
+    margin: 4px;
+    margin-top: 8px;
+    padding: 4px;
+    background-color: white;
+    border: black solid 1px;
+    direction: rtl;
+    overflow: hidden;
+    font-size: 68px;
+}
+
+.inputs {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+}
+
+button {
+    width: 80px;
+    height: 80px;
+    margin: 4px;
+    border-radius: 8px;
+    font-size: 32px;
+}
