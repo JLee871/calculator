@@ -1,5 +1,4 @@
 const operators = new Set(["+", "-", "*", "/"])
-let operator, firstNum, secondNum
 
 function add(a, b) {
     return a + b
@@ -32,11 +31,24 @@ function operate(operator, a, b) {
     }
 }
 
+let operator, firstNum, secondNum
+let lastPushedEqual = false
 const display = document.querySelector(".display")
-const numberButtons = document.querySelectorAll(".number")
 display.textContent = 0
+firstNum = 0
+operator = null
+
+//Update display when pressing a number button
+const numberButtons = document.querySelectorAll(".number")
 numberButtons.forEach(button => {
     button.addEventListener("click", () => {
-        display.textContent === "0" ? display.textContent = button.textContent : display.textContent += button.textContent;
+        display.textContent === "0" || operator !== null || lastPushedEqual ? display.textContent = button.textContent : display.textContent += button.textContent;
     })
+})
+
+//Clears the display and saved variables in the calculator
+const clearButton = document.querySelector(".clear")
+clearButton.addEventListener("click", () => {
+    display.textContent = 0
+    operator = firstNum = secondNum = null
 })
