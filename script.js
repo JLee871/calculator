@@ -1,22 +1,42 @@
 const operators = new Set(["+", "-", "*", "/"])
-const formatter = new Intl.NumberFormat('en-US', {
+const normFormat = new Intl.NumberFormat('en-US', {
     maximumFractionDigits: 8,
-    maximumSignificantDigits: 8
+    maximumSignificantDigits: 8,
+    roundingPriority: "lessPrecision"
 })
 
+const sciFormat = new Intl.NumberFormat('en-US', {
+    notation: "scientific"
+})
+
+//Format to scientific notation for very small and large numbers
+const veryLargeNumber = 10000000
+const verySmallNumber = 1/veryLargeNumber
+console.log(verySmallNumber)
+function customFormat(num) {
+    if (Math.abs(num) > veryLargeNumber || Math.abs(num) < verySmallNumber) {
+        return sciFormat.format(num)
+    }
+    return normFormat.format(num)
+}
+
 function add(a, b) {
+    console.log(`${a} + ${b} = ${Number(a) + Number(b)}`)
     return Number(a) + Number(b)
 }
 
 function subtract(a, b) {
+    console.log(`${a} - ${b} = ${Number(a) - Number(b)}`)
     return Number(a) - Number(b)
 }
 
 function multiply(a, b) {
+    console.log(`${a} * ${b} = ${Number(a) * Number(b)}`)
     return Number(a) * Number(b)
 }
 
 function divide(a, b) {
+    console.log(`${a} / ${b} = ${Number(a) / Number(b)}`)
     return Number(a) / Number(b)
 }
 
@@ -70,21 +90,21 @@ clearButton.addEventListener("click", () => {
 const operatorButtons = document.querySelectorAll(".operator")
 operatorButtons.forEach(button => {
     button.addEventListener("click", () => {
-        //If the last pushed button was an operator then just update without doing a calculation
+        //If the last pushed button was an operator then just update the saved operator
+        //without performing a calculation
         if (lastPushedSpecial) {
             operator = button.textContent
             return
         }
+        //If no num is stored then just store it else perform an operation with the stored
+        //num and displayed num
         if (!firstNum) {
             firstNum = display.textContent
-            console.log(firstNum)
         } else {
-            firstNum = formatter.format(operate(operator, firstNum, display.textContent))
-            console.log(firstNum)
+            firstNum = customFormat(operate(operator, firstNum, display.textContent))
             display.textContent = firstNum          
         }
         operator = button.textContent
-        console.log(operator)
         lastPushedSpecial = true
     })
 })
