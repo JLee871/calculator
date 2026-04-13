@@ -1,22 +1,29 @@
 const operators = new Set(["+", "-", "*", "/"])
+const formatter = new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: 8,
+    maximumSignificantDigits: 8
+})
 
 function add(a, b) {
-    return a + b
+    return Number(a) + Number(b)
 }
 
 function subtract(a, b) {
-    return a - b
+    return Number(a) - Number(b)
 }
 
 function multiply(a, b) {
-    return a * b
+    return Number(a) * Number(b)
 }
 
 function divide(a, b) {
-    return a / b
+    return Number(a) / Number(b)
 }
 
 function operate(operator, a, b) {
+    if (!b) {
+        return a
+    }
     switch (operator) {
         case "+":
             return add(a, b)
@@ -27,22 +34,23 @@ function operate(operator, a, b) {
         case "/":
             return divide(a, b)
         default:
-            return "ERROR"
+            return a
     }
 }
 
+//Stores calculator variables
 let operator, firstNum, secondNum
-let lastPushedEqual = false
-const display = document.querySelector(".display")
+//Boolean for whether the previous button press was an operator or equals
+let lastPushedSpecial = false
+const display = document.querySelector("span")
 display.textContent = 0
-firstNum = 0
-operator = null
 
 //Update display when pressing a number button
 const numberButtons = document.querySelectorAll(".number")
 numberButtons.forEach(button => {
     button.addEventListener("click", () => {
-        display.textContent === "0" || operator !== null || lastPushedEqual ? display.textContent = button.textContent : display.textContent += button.textContent;
+        display.textContent === "0" || lastPushedSpecial ? display.textContent = button.textContent : display.textContent += button.textContent;
+        lastPushedSpecial = false
     })
 })
 
@@ -51,4 +59,25 @@ const clearButton = document.querySelector(".clear")
 clearButton.addEventListener("click", () => {
     display.textContent = 0
     operator = firstNum = secondNum = null
+    lastPushedSpecial = false
+})
+
+const operatorButtons = document.querySelectorAll(".operator")
+operatorButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        if (lastPushedSpecial) {
+            operator = button.textContent
+            return
+        }
+        if (!firstNum) {
+            firstNum = display.textContent
+            console.log(firstNum)
+        } else {
+            firstNum = formatter.format(operate(operator, firstNum, display.textContent))
+            display.textContent = firstNum          
+        }
+        operator = button.textContent
+        console.log(operator)
+        lastPushedSpecial = true
+    })
 })

@@ -24,6 +24,11 @@
     font-size: 68px;
 }
 
+span {
+    direction: ltr;
+    display: inline-block;
+}
+
 .inputs {
     display: flex;
     flex-direction: row;
@@ -42,4 +47,8 @@ button {
     margin: 4px;
     border-radius: 8px;
     font-size: 32px;
+}
+
+button:active {
+    transform: translateY(4px)
 }
