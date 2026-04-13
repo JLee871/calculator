@@ -31,3 +31,12 @@ function operate(operator, a, b) {
             return "ERROR"
     }
 }
+
+const display = document.querySelector(".display")
+const numberButtons = document.querySelectorAll(".number")
+display.textContent = 0
+numberButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        display.textContent === "0" ? display.textContent = button.textContent : display.textContent += button.textContent;
+    })
+})
