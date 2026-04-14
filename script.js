@@ -76,7 +76,7 @@ const display = document.querySelector("span")
 const log = document.querySelector(".log")
 display.textContent = 0
 
-//Update display when pressing a number button
+//Logic for when a number button is pushed
 const numberButtons = document.querySelectorAll(".number")
 numberButtons.forEach(button => {
     button.addEventListener("click", () => {
@@ -145,4 +145,20 @@ equalButton.addEventListener("click", () => {
     }
     firstNum = operator = null
     lastPushedSpecial = true
+})
+
+//Logic for when the . button is pushed
+const decimal = document.querySelector(".decimal")
+decimal.addEventListener("click", () => {
+    if (lastPushedSpecial) {
+        lastPushedSpecial = false
+        display.textContent = "0."
+        return
+    }
+    //Already contains a decimal point. Don't allow another.
+    if (display.textContent.includes(".")) {
+        return
+    }
+
+    display.textContent += "."
 })
