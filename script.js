@@ -45,15 +45,16 @@ function divide(a, b) {
 
 function operate(operator, a, b) {
     if (!b) {
-        return a
+        return a.replaceAll(',','')
     }
     if (!a) {
-        return b
+        return b.replaceAll(',','')
     }
 
     //Formatter adds commas that need to be removed before parsing
     a = a.replaceAll(',','')
     b = b.replaceAll(',','')
+    
     switch (operator) {
         case "+":
             return add(a, b)
@@ -66,6 +67,12 @@ function operate(operator, a, b) {
         default:
             return a
     }
+}
+
+function reset() {
+    display.textContent = 0
+    operator = firstNum = secondNum = null
+    lastPushedSpecial = false
 }
 
 //Stores calculator variables
@@ -87,17 +94,14 @@ numberButtons.forEach(button => {
 
 //Clears the display and saved variables in the calculator
 const clearButton = document.querySelector(".clear")
-clearButton.addEventListener("click", () => {
-    display.textContent = 0
-    operator = firstNum = secondNum = null
-    lastPushedSpecial = false
-})
+clearButton.addEventListener("click", reset)
 
 //Logic for when operator button is pushed
 const operatorButtons = document.querySelectorAll(".operator")
 operatorButtons.forEach(button => {
     button.addEventListener("click", () => {
         if (display.textContent === "Div 0 Error") {
+            reset()
             return
         }
         //If the last pushed button was an operator then just update the saved operator
@@ -130,6 +134,10 @@ operatorButtons.forEach(button => {
 //Logic for when the = button is pushed
 const equalButton = document.querySelector(".equals")
 equalButton.addEventListener("click", () => {
+    if (display.textContent === "Div 0 Error") {
+        reset()
+        return
+    }
     //Pressing equal repeatedly or after an operator clears the memory
     if (lastPushedSpecial) {
         firstNum = operator = null
@@ -138,7 +146,8 @@ equalButton.addEventListener("click", () => {
     result = operate(operator, firstNum, display.textContent)
     //Handling divide by zero returning a string instead of a number
     if (result === "Div 0 Error") {
-        display.textContent = result        
+        display.textContent = result
+        lastPushedSpecial = false       
     } else {                
         firstNum = customFormat(result)
         display.textContent = firstNum  
@@ -161,4 +170,23 @@ decimal.addEventListener("click", () => {
     }
 
     display.textContent += "."
+})
+
+//Logic for when the +/- button is pushed
+const negate = document.querySelector(".negate")
+negate.addEventListener("click", () => {
+    if (display.textContent === "Div 0 Error") {    
+        reset()
+        return
+    }
+
+    //Cancel the saved operation
+    if (lastPushedSpecial) {
+        operator = firstNum = null
+    }
+
+    //Negate the number
+    let newNum = 0 - Number(display.textContent.replaceAll(',',''))
+    display.textContent = customFormat(newNum)
+    lastPushedSpecial = false
 })
