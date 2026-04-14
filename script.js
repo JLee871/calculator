@@ -12,7 +12,6 @@ const sciFormat = new Intl.NumberFormat('en-US', {
 //Format to scientific notation for very small and large numbers
 const veryLargeNumber = 10000000
 const verySmallNumber = 1/veryLargeNumber
-console.log(verySmallNumber)
 function customFormat(num) {
     if (Math.abs(num) > veryLargeNumber || Math.abs(num) < verySmallNumber) {
         return sciFormat.format(num)
@@ -36,6 +35,9 @@ function multiply(a, b) {
 }
 
 function divide(a, b) {
+    if (Number(b) === 0) {
+        return "Div 0 Error"
+    }
     console.log(`${a} / ${b} = ${Number(a) / Number(b)}`)
     return Number(a) / Number(b)
 }
@@ -101,8 +103,14 @@ operatorButtons.forEach(button => {
         if (!firstNum) {
             firstNum = display.textContent
         } else {
-            firstNum = customFormat(operate(operator, firstNum, display.textContent))
-            display.textContent = firstNum          
+            result = operate(operator, firstNum, display.textContent)
+            if (typeof result === 'number') {
+                firstNum = customFormat(operate(operator, firstNum, display.textContent))
+                display.textContent = firstNum    
+            } else {                
+                display.textContent = result
+                firstNum = null
+            }          
         }
         operator = button.textContent
         lastPushedSpecial = true
