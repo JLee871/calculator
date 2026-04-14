@@ -13,24 +13,25 @@ const sciFormat = new Intl.NumberFormat('en-US', {
 const veryLargeNumber = 10000000
 const verySmallNumber = 1/veryLargeNumber
 function customFormat(num) {
-    if (Math.abs(num) > veryLargeNumber || Math.abs(num) < verySmallNumber) {
+    if ((Number(num) !== 0) && 
+        (Math.abs(num) > veryLargeNumber || Math.abs(num) < verySmallNumber)) {
         return sciFormat.format(num)
     }
     return normFormat.format(num)
 }
 
 function add(a, b) {
-    console.log(`${a} + ${b} = ${Number(a) + Number(b)}`)
+    log.textContent = `${a} + ${b} = ${Number(a) + Number(b)}`
     return Number(a) + Number(b)
 }
 
 function subtract(a, b) {
-    console.log(`${a} - ${b} = ${Number(a) - Number(b)}`)
+    log.textContent = `${a} - ${b} = ${Number(a) - Number(b)}`
     return Number(a) - Number(b)
 }
 
 function multiply(a, b) {
-    console.log(`${a} * ${b} = ${Number(a) * Number(b)}`)
+    log.textContent = `${a} * ${b} = ${Number(a) * Number(b)}`
     return Number(a) * Number(b)
 }
 
@@ -38,13 +39,16 @@ function divide(a, b) {
     if (Number(b) === 0) {
         return "Div 0 Error"
     }
-    console.log(`${a} / ${b} = ${Number(a) / Number(b)}`)
+    log.textContent = `${a} / ${b} = ${Number(a) / Number(b)}`
     return Number(a) / Number(b)
 }
 
 function operate(operator, a, b) {
     if (!b) {
         return a
+    }
+    if (!a) {
+        return b
     }
 
     //Formatter adds commas that need to be removed before parsing
@@ -69,6 +73,7 @@ let operator, firstNum, secondNum
 //Boolean for whether the previous button press was an operator or equals
 let lastPushedSpecial = false
 const display = document.querySelector("span")
+const log = document.querySelector(".log")
 display.textContent = 0
 
 //Update display when pressing a number button
@@ -92,10 +97,14 @@ clearButton.addEventListener("click", () => {
 const operatorButtons = document.querySelectorAll(".operator")
 operatorButtons.forEach(button => {
     button.addEventListener("click", () => {
+        if (display.textContent === "Div 0 Error") {
+            return
+        }
         //If the last pushed button was an operator then just update the saved operator
         //without performing a calculation
         if (lastPushedSpecial) {
             operator = button.textContent
+            firstNum = display.textContent
             return
         }
         //If no num is stored then just store it else perform an operation with the stored
@@ -104,15 +113,36 @@ operatorButtons.forEach(button => {
             firstNum = display.textContent
         } else {
             result = operate(operator, firstNum, display.textContent)
-            if (typeof result === 'number') {
-                firstNum = customFormat(operate(operator, firstNum, display.textContent))
-                display.textContent = firstNum    
-            } else {                
+            //Handling divide by zero returning a string instead of a number
+            if (result === "Div 0 Error") {
                 display.textContent = result
-                firstNum = null
+                firstNum = null          
+            } else {                
+                firstNum = customFormat(result)
+                display.textContent = firstNum  
             }          
         }
         operator = button.textContent
         lastPushedSpecial = true
     })
+})
+
+//Logic for when the = button is pushed
+const equalButton = document.querySelector(".equals")
+equalButton.addEventListener("click", () => {
+    //Pressing equal repeatedly or after an operator clears the memory
+    if (lastPushedSpecial) {
+        firstNum = operator = null
+        return
+    }
+    result = operate(operator, firstNum, display.textContent)
+    //Handling divide by zero returning a string instead of a number
+    if (result === "Div 0 Error") {
+        display.textContent = result        
+    } else {                
+        firstNum = customFormat(result)
+        display.textContent = firstNum  
+    }
+    firstNum = operator = null
+    lastPushedSpecial = true
 })
